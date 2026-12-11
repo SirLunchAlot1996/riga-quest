@@ -67,8 +67,10 @@ label.v input{width:20px;height:20px;accent-color:var(--ok)}
  header .sub{display:none}
  header h1{font-size:1rem}
 
- .layout{grid-template-columns:1fr;grid-template-rows:46vh auto;height:auto}
- #map{height:46vh;position:sticky;top:0;z-index:5}
+ .layout{grid-template-columns:1fr;grid-template-rows:40vh auto;height:auto}
+ #map{height:40vh;position:sticky;top:0;z-index:5}
+ .card{scroll-margin-top:calc(40vh + 10px)}
+ .big{max-height:32vh;object-fit:cover}
  .side{border-left:0;overflow:visible}
 }
 </style>
@@ -348,7 +350,7 @@ function updateTop(){
 function select(i,scroll){
  sel=(sel===i&&!scroll)?null:i; render();
  if(sel!==null){VM.flyTo(STOPS[sel].ll,Math.max(VM.k,1.5));
-  if(scroll)document.getElementById("c"+sel).scrollIntoView({behavior:"smooth",block:"nearest"});}
+  if(scroll)document.getElementById("c"+sel).scrollIntoView({behavior:"smooth",block:"start"});}
 }
 list.addEventListener("click",e=>{
  const t=e.target;
@@ -357,7 +359,7 @@ list.addEventListener("click",e=>{
  if(t.closest("[data-m]")){const i=+t.closest("[data-m]").dataset.m;VM.flyTo(STOPS[i].ll,2.5);if(innerWidth<=820)scrollTo({top:0,behavior:"smooth"});return;}
  if(t.matches("[data-v]")){const i=+t.dataset.v;if(t.checked)S.done[i]=1;else delete S.done[i];save();render();return;}
  if(t.matches("textarea"))return;
- const ch=t.closest(".ch"); if(ch){const i=+ch.dataset.i;sel=(sel===i)?null:i;render();if(sel!==null)VM.flyTo(STOPS[sel].ll,VM.k);}
+ const ch=t.closest(".ch"); if(ch){const i=+ch.dataset.i;sel=(sel===i)?null:i;render();if(sel!==null){VM.flyTo(STOPS[sel].ll,VM.k);const c=document.getElementById("c"+sel);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
 });
 list.addEventListener("input",e=>{if(e.target.matches("[data-n]")){S.notes[e.target.dataset.n]=e.target.value;save();}});
 document.getElementById("reset").onclick=()=>{if(confirm("Delete all ticks and notes?")){S={done:{},notes:{},rev:{}};save();sel=null;render();}};
