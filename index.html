@@ -416,7 +416,6 @@ function render(){
 function updateTop(){
  const d=STOPS.filter((_,i)=>isDone(i)).length;
  document.getElementById("barfill").style.width=(d/STOPS.length*100)+"%";
- document.getElementById("ol").innerHTML='☰<span class="bd">'+d+"/"+STOPS.length+"</span>";
  document.getElementById("ptxt3").textContent=d+" of "+STOPS.length+" found";
 }
 function openList(){document.body.classList.add("lo");}
