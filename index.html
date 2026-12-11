@@ -97,6 +97,18 @@ label.v input{width:20px;height:20px;accent-color:var(--ok)}
  .big{max-height:32vh;object-fit:cover}
  .side{border-left:0;overflow:visible}
 }
+/* map full screen; objects list opens as a full-screen panel */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{flex:none;position:static}
+.layout{display:block!important;flex:1;min-height:0;height:auto!important;position:relative}
+#map{position:absolute!important;inset:0;height:auto!important;top:0}
+.side{position:fixed;inset:0;z-index:3000;background:var(--cream);overflow-y:auto!important;display:none;border-left:0!important;padding:0 12px 40px!important}
+body.lo .side{display:block}
+.sidehead{position:sticky;top:0;background:var(--cream);padding:10px 0;display:flex;align-items:center;gap:10px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sidehead b{flex:1}
+.card{scroll-margin-top:64px!important}
+.big{max-height:42vh;object-fit:cover}
 </style>
 </head>
 <body>
@@ -109,6 +121,7 @@ label.v input{width:20px;height:20px;accent-color:var(--ok)}
 <div class="layout">
  <div id="map"></div>
  <div class="side">
+  <div class="sidehead"><b>Objects · <span id="ptxt3"></span></b><button id="closel" class="pri">Close ✕</button></div>
     <div id="list"></div>
   <div class="foot">
    Map data © OpenStreetMap contributors (ODbL), drawn for this page. Numbers are in random order. Each object is a photo clue: go near its pin and look for the view or detail. Facts are short summaries – read the signs on site. Your ticks and notes stay on this device.
@@ -289,7 +302,7 @@ const VM=(function(){
  </g>
  <g id="pins"></g><g id="me" style="display:none"><circle r="16" fill="rgba(42,111,219,.25)"/><circle r="7" fill="#2a6fdb" stroke="#fff" stroke-width="3"/></g></svg>
  <div class="zc"><button id="zin">+</button><button id="zout">−</button><button id="zfit" title="Show all objects">⤢</button><button id="zloc" title="Nearest object">📍</button></div>
- <div class="zc r"><button id="rn" title="North up"><span id="rnA">▲</span></button><button id="rl" title="Rotate left">⟲</button><button id="rr" title="Rotate right">⟳</button><button id="rh" title="Map follows my direction">🧭</button></div>
+ <div class="zc r"><button id="rn" title="North up"><span id="rnA">▲</span></button><button id="rl" title="Rotate left">⟲</button><button id="rr" title="Rotate right">⟳</button><button id="rh" title="Map follows my direction">🧭</button><button id="ol" title="Show the objects">☰</button></div>
  <div id="gps"></div>
  <div class="attr">Map data © OpenStreetMap contributors</div>`);
  const sv=host.querySelector("#sv"),world=sv.querySelector("#world"),pinsG=sv.querySelector("#pins"),meG=sv.querySelector("#me"),labels=sv.querySelector("#labels");
@@ -403,18 +416,21 @@ function updateTop(){
  const d=STOPS.filter((_,i)=>isDone(i)).length;
  document.getElementById("barfill").style.width=(d/STOPS.length*100)+"%";
  document.getElementById("ptxt").textContent=d+" of "+STOPS.length+" found";
- document.getElementById("ptxt2").textContent=d+"/"+STOPS.length;
+ document.getElementById("ptxt2").textContent=d+"/"+STOPS.length;document.getElementById("ptxt3").textContent=d+" of "+STOPS.length+" found";
 }
+function openList(){document.body.classList.add("lo");}
+function closeList(){document.body.classList.remove("lo");}
 function select(i,scroll){
  sel=(sel===i&&!scroll)?null:i; render();
- if(sel!==null){VM.flyTo(STOPS[sel].ll,Math.max(VM.k,1.5));
-  if(scroll)document.getElementById("c"+sel).scrollIntoView({behavior:"smooth",block:"start"});}
+ if(sel!==null){
+  if(scroll){openList();document.getElementById("c"+sel).scrollIntoView({block:"start"});}
+  else VM.flyTo(STOPS[sel].ll,Math.max(VM.k,1.5));}
 }
 list.addEventListener("click",e=>{
  const t=e.target;
  if(t.closest("[data-r]")){S.rev[t.closest("[data-r]").dataset.r]=1;save();render();return;}
  if(t.closest("[data-a]")){const i=t.closest("[data-a]").dataset.a;document.getElementById("a"+i).classList.toggle("show");return;}
- if(t.closest("[data-m]")){const i=+t.closest("[data-m]").dataset.m;VM.flyTo(STOPS[i].ll,2.5);if(innerWidth<=820)scrollTo({top:0,behavior:"smooth"});return;}
+ if(t.closest("[data-m]")){const i=+t.closest("[data-m]").dataset.m;closeList();VM.flyTo(STOPS[i].ll,2.5);return;}
  if(t.matches("[data-v]")){const i=+t.dataset.v;if(t.checked)S.done[i]=1;else delete S.done[i];save();render();return;}
  if(t.matches("textarea"))return;
  const ch=t.closest(".ch"); if(ch){const i=+ch.dataset.i;sel=(sel===i)?null:i;render();if(sel!==null){VM.flyTo(STOPS[sel].ll,VM.k);const c=document.getElementById("c"+sel);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
@@ -436,6 +452,8 @@ function locate(){
  },()=>{out.textContent="Could not get your position. Allow location access for this page.";},{enableHighAccuracy:true,timeout:15000});
 }
 document.getElementById("credits").innerHTML=ORDER.map(i=>"No. "+NUM[i]+": "+esc(CREDITS[i]?CREDITS[i][0]:"")+" – "+esc(CREDITS[i]?CREDITS[i][1]:"")+" ("+esc(CREDITS[i]?CREDITS[i][2]:"")+"), via Wikimedia Commons").join("<br>");
+document.getElementById("ol").onclick=openList;document.getElementById("closel").onclick=closeList;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeList();});
 function hh(on){document.body.classList.toggle("hh",on);try{localStorage.setItem("rqHH",on?"1":"")}catch(e){}setTimeout(()=>VM.resize(),50);}
 document.getElementById("hh").onclick=()=>hh(true);
 document.getElementById("showh").onclick=()=>hh(false);
